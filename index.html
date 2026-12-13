@@ -292,7 +292,9 @@ function seqDias() {
 function telaLendo() {
   const ano = hoje().slice(0, 4), mes = hoje().slice(0, 7);
   const lidosAno = livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(ano)).length;
-  const pagMes = diario.filter(e => e.dia.startsWith(mes)).reduce((s, e) => s + pags(e), 0);
+  const comDiario = new Set(diario.filter(e => e.pagina_ate != null).map(e => e.book_id));
+  const pagMes = diario.filter(e => e.dia.startsWith(mes)).reduce((s, e) => s + pags(e), 0)
+    + livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(mes) && l.paginas && !comDiario.has(l.id)).reduce((s, l) => s + l.paginas, 0);
   const lendo = livros.filter(l => l.status === 'lendo').sort((a, b) => (a.meta || '9999').localeCompare(b.meta || '9999'));
   $('#v-lendo').innerHTML = `
     <div class="stats">
@@ -400,7 +402,9 @@ function atualizaConta() {
   if (st === 'lido' && pag) atu = pag;
   const delta = atu - livroBase;
   box.hidden = delta <= 0;
-  if (delta > 0) $('#contaTxt').textContent = `Contar ${delta} ${delta === 1 ? 'página' : 'páginas'} como lidas hoje`;
+  const fim = $('#bFim').value;
+  const quando = st === 'lido' && fim && fim !== hoje() ? `no dia ${fmt(fim)}` : 'hoje';
+  if (delta > 0) $('#contaTxt').textContent = `Contar ${delta} ${delta === 1 ? 'página' : 'páginas'} como lidas ${quando}`;
 }
 function formLivro(l) {
   l = l || { status: 'lendo', pagina_atual: 0, inicio: hoje() };
@@ -534,7 +538,7 @@ async function salvarLivro(f) {
   btn.disabled = false;
   if (r.error) { $('#bErro').textContent = r.error.message; return; }
   if (conta) {
-    const e = await sb.from('entries').insert({ book_id: r.data.id, dia: hoje(), pagina_de: livroBase, pagina_ate: d.pagina_atual, publico: false });
+    const e = await sb.from('entries').insert({ book_id: r.data.id, dia: (d.status === 'lido' && d.fim) ? d.fim : hoje(), pagina_de: livroBase, pagina_ate: d.pagina_atual, publico: false });
     if (e.error) toast('Livro salvo, mas as páginas não entraram no diário: ' + e.error.message);
   }
   fechar(); toast(f.dataset.id ? 'Livro atualizado.' : 'Livro adicionado à estante.');
@@ -604,7 +608,7 @@ document.addEventListener('submit', ev => {
   if (ev.target.id === 'fLivro') { ev.preventDefault(); salvarLivro(ev.target); }
   if (ev.target.id === 'fNota') { ev.preventDefault(); salvarNota(ev.target); }
 });
-document.addEventListener('input', ev => { if (ev.target.id === 'bAtu' || ev.target.id === 'bPag') atualizaConta(); });
+document.addEventListener('input', ev => { if (['bAtu', 'bPag', 'bFim'].includes(ev.target.id)) atualizaConta(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#modal').hidden) fechar(); });
 
 /* ---------- início ---------- */
