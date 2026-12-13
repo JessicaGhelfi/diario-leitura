@@ -132,6 +132,11 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
 .gb i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(0deg,var(--lilas),var(--ouro) 70%,var(--ouro2))}
 .gb span{font-size:11px;color:var(--vinho);font-weight:600;white-space:nowrap}
 .gb b{font-size:11px;font-weight:500;color:var(--muted)}
+.autl{cursor:pointer;text-decoration:underline;text-decoration-color:var(--linha);text-underline-offset:3px}
+.busca{position:relative;margin:4px 0 12px}
+.busca input{padding-left:40px}
+.busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2}
+.st{font-size:12px;color:var(--vinho);background:#f6dde6;border-radius:99px;padding:1px 8px;display:inline-block;margin-top:4px}
 .mes{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 2px}
 .mes h3{font-size:24px}
 .mes span{font-size:14px;color:var(--muted);text-align:right}
@@ -201,8 +206,10 @@ const fmt = s => s ? s.split('-').reverse().join('/') : '';
 const diasAte = s => Math.round((parse(s) - parse(hoje())) / 864e5);
 const fmtDia = s => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s));
 const pags = e => (e.pagina_ate != null && e.pagina_de != null) ? Math.max(0, e.pagina_ate - e.pagina_de) : 0;
-const estrelas = n => n ? '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n)) : '';
+const estrelas = n => { if (!n) return ''; const c = Math.floor(n), m = n - c >= 0.5; return '★'.repeat(c) + (m ? '½' : '') + '☆'.repeat(5 - c - (m ? 1 : 0)); };
 const capa = (l, peq) => (l.capa_url && /^https:\/\//.test(l.capa_url)) ? `<img class="capa${peq ? ' p' : ''}" src="${esc(l.capa_url)}" alt="" loading="lazy">` : `<div class="capa${peq ? ' p' : ''}" aria-hidden="true">${esc((l.titulo || '?').trim().charAt(0).toUpperCase())}</div>`;
+const autLink = (a, estilo) => a ? `<span class="autl" data-autora="${esc(a)}"${estilo ? ` style="${estilo}"` : ''}>${esc(a)}</span>` : '';
+const STATUS = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lido', abandonado: 'Abandonado' };
 const nomeDe = id => (grupo.perfis.find(p => p.id === id) || {}).nome || 'Leitora';
 
 function toast(msg) {
@@ -277,7 +284,7 @@ function cardLivro(l) {
   return `<article class="card">
     <div class="lc">${capa(l)}<div>
     <h3>${esc(l.titulo)}</h3>
-    <div class="aut">${esc(l.autora)}</div>
+    <div class="aut">${autLink(l.autora)}</div>
     ${l.clube ? '<span class="chip ouro">Clube</span>' : ''}
     </div></div>
     <div class="barra"><i style="width:${pct}%"></i></div>
@@ -329,7 +336,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 6</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 7</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -351,7 +358,7 @@ function telaPanorama() {
   const barras = meses.map(m => `<div class="gb"><span>${val(m) ? (val(m) >= 1000 ? (val(m) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k' : val(m)) : ''}</span><i style="height:${Math.round(val(m) / max * 100)}%"></i><b>${m.nome.slice(0, 3)}</b></div>`).join('');
   const lista = meses.slice().reverse().filter(m => m.lista.length || m.pags).map(m => `
     <div class="mes"><h3>${m.nome}</h3><span>${m.lista.length} ${m.lista.length === 1 ? 'livro' : 'livros'} · ${num(m.pags)} páginas</span></div>
-    ${m.lista.length ? `<div class="card" style="padding:4px 16px">${m.lista.map(l => `<div class="gl lc" style="gap:12px;align-items:center;cursor:pointer" data-act="editarLivro" data-id="${l.id}">${capa(l, true)}<div><div style="font:600 16px var(--serif);color:var(--vinho2)">${esc(l.titulo)}</div><div style="font-size:13px;color:var(--muted)">${esc(l.autora)} <span class="est">${estrelas(l.nota)}</span></div></div></div>`).join('')}</div>` : '<p class="sub" style="margin:4px 0 0">Nenhum livro concluído, só leitura em andamento.</p>'}`).join('');
+    ${m.lista.length ? `<div class="card" style="padding:4px 16px">${m.lista.map(l => `<div class="gl lc" style="gap:12px;align-items:center;cursor:pointer" data-act="editarLivro" data-id="${l.id}">${capa(l, true)}<div><div style="font:600 16px var(--serif);color:var(--vinho2)">${esc(l.titulo)}</div><div style="font-size:13px;color:var(--muted)">${autLink(l.autora)} <span class="est">${estrelas(l.nota)}</span></div></div></div>`).join('')}</div>` : '<p class="sub" style="margin:4px 0 0">Nenhum livro concluído, só leitura em andamento.</p>'}`).join('');
   $('#v-panorama').innerHTML = `
     <div class="tit" style="margin-top:22px"><h2>Panorama</h2>
       <select id="anoPan" aria-label="Ano" style="width:auto;min-height:40px;padding:6px 10px">${anos.map(a => `<option ${a === anoPan ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
@@ -369,19 +376,58 @@ function telaPanorama() {
     ${lista || '<div class="vazio">Nenhuma leitura registrada neste ano.</div>'}`;
 }
 
+let busca = '';
+function miniLivro(l, comStatus) {
+  return `<article class="card mini" data-act="editarLivro" data-id="${l.id}">
+    <div class="lc" style="gap:12px;align-items:center">${capa(l, true)}<div><h3 style="font-size:18px">${esc(l.titulo)}</h3><div class="aut" style="font-size:15px">${autLink(l.autora)}</div>${comStatus ? `<span class="st">${STATUS[l.status] || ''}</span> ` : ''}${l.clube ? '<span class="chip ouro">Clube</span>' : ''}</div></div>
+    <div class="d">${l.status === 'lido' ? `<div class="est">${estrelas(l.nota)}</div>${fmt(l.fim)}` : l.paginas ? `${l.paginas} págs.` : ''}</div>
+  </article>`;
+}
+function listaEstante() {
+  const q = norm(busca);
+  const box = $('#estLista'); if (!box) return;
+  $('#estSeg').hidden = !!q;
+  let lista;
+  if (q) {
+    lista = livros.filter(l => norm(l.titulo).includes(q) || norm(l.autora).includes(q))
+      .sort((a, b) => (a.status === 'lido') - (b.status === 'lido') || (b.fim || '').localeCompare(a.fim || ''));
+    box.innerHTML = `<p class="sub" style="margin:0 0 4px">${lista.length} ${lista.length === 1 ? 'livro encontrado' : 'livros encontrados'}</p>` +
+      (lista.length ? lista.map(l => miniLivro(l, true)).join('') : '<div class="vazio">Nada encontrado.</div>');
+    return;
+  }
+  lista = livros.filter(l => l.status === filtroEstante);
+  if (filtroEstante === 'lido') lista.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+  box.innerHTML = lista.length ? lista.map(l => miniLivro(l, false)).join('') : '<div class="vazio">Nada aqui por enquanto.</div>';
+}
 function telaEstante() {
   const nomes = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lidos', abandonado: 'Abandonados' };
-  const lista = livros.filter(l => l.status === filtroEstante);
-  if (filtroEstante === 'lido') lista.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
   $('#v-estante').innerHTML = `
     <div class="tit" style="margin-top:22px"><h2>Minha estante</h2></div>
     <p class="sub">Os livros da minha jornada literária.</p>
-    <div class="seg">${Object.entries(nomes).map(([k, v]) => `<button data-estante="${k}" aria-pressed="${k === filtroEstante}">${v} (${livros.filter(l => l.status === k).length})</button>`).join('')}</div>
-    ${lista.length ? lista.map(l => `<article class="card mini" data-act="editarLivro" data-id="${l.id}">
-        <div class="lc" style="gap:12px;align-items:center">${capa(l, true)}<div><h3 style="font-size:18px">${esc(l.titulo)}</h3><div class="aut" style="font-size:15px">${esc(l.autora)}</div>${l.clube ? '<span class="chip ouro">Clube</span>' : ''}</div></div>
-        <div class="d">${l.status === 'lido' ? `<div class="est">${estrelas(l.nota)}</div>${fmt(l.fim)}` : l.paginas ? `${l.paginas} págs.` : ''}</div>
-      </article>`).join('') : `<div class="vazio">Nada aqui por enquanto.</div>`}
+    <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="busca" type="search" placeholder="Buscar por título ou autora" value="${esc(busca)}" autocomplete="off"></div>
+    <div class="seg" id="estSeg">${Object.entries(nomes).map(([k, v]) => `<button data-estante="${k}" aria-pressed="${k === filtroEstante}">${v} (${livros.filter(l => l.status === k).length})</button>`).join('')}</div>
+    <div id="estLista"></div>
     <div style="text-align:center;margin-top:16px"><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`;
+  listaEstante();
+}
+
+function telaAutora(nome) {
+  const n = norm(nome);
+  const dela = livros.filter(l => { const a = norm(l.autora); return a === n || a.split(/\s*(?:,|&| e )\s*/).includes(n); });
+  const lidos = dela.filter(l => l.status === 'lido');
+  const notas = lidos.filter(l => l.nota).map(l => Number(l.nota));
+  const media = notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length) : null;
+  const pg = lidos.reduce((s, l) => s + (l.paginas || 0), 0);
+  dela.sort((a, b) => (a.status === 'lido') - (b.status === 'lido') || (b.fim || '').localeCompare(a.fim || ''));
+  abrir(`<h2>${esc(nome)}</h2>
+    <p class="sub" style="margin:0 0 4px">Seus livros desta autora.</p>
+    <div class="stats" style="margin:14px 0 6px">
+      <div class="stat"><b>${lidos.length}</b><span>${lidos.length === 1 ? 'lido' : 'lidos'}</span></div>
+      <div class="stat"><b>${media ? media.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '–'}</b><span>nota média</span></div>
+      <div class="stat"><b>${pg.toLocaleString('pt-BR')}</b><span>páginas</span></div>
+    </div>
+    ${dela.map(l => miniLivro(l, true)).join('') || '<div class="vazio">Nenhum livro cadastrado.</div>'}
+    <div class="mAcoes"><button type="button" class="btn leve" data-act="fechar">Fechar</button></div>`);
 }
 
 function telaGrupo() {
@@ -606,6 +652,7 @@ document.addEventListener('click', async ev => {
   const pz = ev.target.closest('[data-pan]'); if (pz) { modoPan = pz.dataset.pan; render(); return; }
   const s = ev.target.closest('[data-estante]'); if (s) { filtroEstante = s.dataset.estante; render(); return; }
   if (ev.target.id === 'modal') return fechar();
+  const au = ev.target.closest('[data-autora]'); if (au) { ev.stopPropagation(); return telaAutora(au.dataset.autora); }
   const cp = ev.target.closest('[data-capa]'); if (cp) return escolherCapa(cp);
   const a = ev.target.closest('[data-act]'); if (!a) return;
   const id = a.dataset.id;
@@ -633,7 +680,8 @@ document.addEventListener('submit', ev => {
   if (ev.target.id === 'fLivro') { ev.preventDefault(); salvarLivro(ev.target); }
   if (ev.target.id === 'fNota') { ev.preventDefault(); salvarNota(ev.target); }
 });
-document.addEventListener('input', ev => { if (['bAtu', 'bPag', 'bFim'].includes(ev.target.id)) atualizaConta(); });
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'busca') { busca = ev.target.value; listaEstante(); return; } if (['bAtu', 'bPag', 'bFim'].includes(ev.target.id)) atualizaConta(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#modal').hidden) fechar(); });
 
 /* ---------- início ---------- */
