@@ -10,7 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diário da Leitora">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236b3f86'/%3E%3Cpath d='M32 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23ffb39a'/%3E%3Cpath d='M14 44c6-2 12-2 18 2 6-4 12-4 18-2v8c-6-2-12-2-18 2-6-4-12-4-18-2z' fill='%23fbefec'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236b3f86'/%3E%3Cpath d='M32 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23ffb39a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -336,7 +338,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 7</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 8 (app)</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
