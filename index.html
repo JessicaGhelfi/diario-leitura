@@ -120,6 +120,7 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
   <section id="v-estante" hidden></section>
   <section id="v-grupo" hidden></section>
 </main>
+<section id="publico" hidden></section>
 
 <style>
 .dia{font:italic 600 16px var(--serif);color:var(--ouro);margin:22px 0 4px;text-transform:capitalize}
@@ -139,6 +140,19 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
 .busca input{padding-left:40px}
 .busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2}
 .st{font-size:12px;color:var(--vinho);background:#f6dde6;border-radius:99px;padding:1px 8px;display:inline-block;margin-top:4px}
+.chave{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--papel);border:1px solid var(--linha);border-radius:16px;margin:14px 0}
+.chave b{font:600 17px var(--serif);color:var(--vinho2);display:block}
+.chave small{font-size:13px;color:var(--muted)}
+.sw{position:relative;flex:none;width:52px;height:30px;border-radius:99px;border:0;background:#e6d3de;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .2s}
+.sw[aria-checked=true]{background:linear-gradient(120deg,#e9727f,#9a55b3)}
+.sw[aria-checked=true]::after{left:25px}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.lk:last-child{border:0}
+.lk span{font:600 16px var(--serif);color:var(--vinho2)}
+.lk div{display:flex;gap:6px}
+.lk .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.pubano{font:italic 600 16px var(--serif);color:var(--ouro);margin:20px 0 2px}
 .mes{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 2px}
 .mes h3{font-size:24px}
 .mes span{font-size:14px;color:var(--muted);text-align:right}
@@ -338,7 +352,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 8 (app)</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 9</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -404,7 +418,7 @@ function listaEstante() {
 function telaEstante() {
   const nomes = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lidos', abandonado: 'Abandonados' };
   $('#v-estante').innerHTML = `
-    <div class="tit" style="margin-top:22px"><h2>Minha estante</h2></div>
+    <div class="tit" style="margin-top:22px"><h2>Minha estante</h2><button class="btn sec" data-act="compartilhar">Compartilhar</button></div>
     <p class="sub">Os livros da minha jornada literária.</p>
     <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="busca" type="search" placeholder="Buscar por título ou autora" value="${esc(busca)}" autocomplete="off"></div>
     <div class="seg" id="estSeg">${Object.entries(nomes).map(([k, v]) => `<button data-estante="${k}" aria-pressed="${k === filtroEstante}">${v} (${livros.filter(l => l.status === k).length})</button>`).join('')}</div>
@@ -461,6 +475,70 @@ function render() {
   ['lendo', 'panorama', 'estante', 'grupo'].forEach(a => $('#v-' + a).hidden = a !== aba);
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === aba));
 }
+
+/* ---------- compartilhar ---------- */
+const LISTAS = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lidos', abandonado: 'Abandonados' };
+const linkLista = k => location.origin + '/#e/' + perfil.codigo + '/' + k;
+function novoCodigo() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let c = ''; const r = crypto.getRandomValues(new Uint8Array(10)); r.forEach(n => c += a[n % a.length]); return c; }
+function textoLista(k) {
+  const lista = livros.filter(l => l.status === k);
+  if (k === 'lido') lista.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+  const linhas = lista.map((l, i) => `${i + 1}. ${l.titulo}${l.autora ? ' (' + l.autora + ')' : ''}${k === 'lido' && l.nota ? ' ' + estrelas(Number(l.nota)) : ''}`);
+  return `📚 ${LISTAS[k]} · ${perfil.nome}\n\n${linhas.join('\n') || 'Nenhum livro ainda.'}${perfil.compartilhar && perfil.codigo ? '\n\nVeja com as capas: ' + linkLista(k) : ''}`;
+}
+async function enviar(dados) {
+  if (navigator.share) { try { await navigator.share(dados); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText([dados.text, dados.url].filter(Boolean).join('\n')); toast('Copiado! É só colar onde quiser.'); }
+  catch (e) { toast('Não consegui copiar automaticamente.'); }
+}
+function telaCompartilhar() {
+  const on = !!perfil.compartilhar;
+  abrir(`<h2>Compartilhar</h2>
+    <p class="sub" style="margin:0">Mande suas listas para quem quiser.</p>
+    <div class="chave"><div><b>Link público</b><small>${on ? 'Quem tiver o link vê capa, título, autora e nota. Não precisa de conta.' : 'Desligado: ninguém consegue abrir seus links.'}</small></div>
+      <button class="sw" role="switch" aria-checked="${on}" aria-label="Link público" data-act="linkOnOff"></button></div>
+    ${Object.entries(LISTAS).map(([k, v]) => `<div class="lk"><span>${v} (${livros.filter(l => l.status === k).length})</span><div>
+      <button class="btn leve" data-act="txtLista" data-k="${k}">Texto</button>
+      ${on ? `<button class="btn sec" data-act="urlLista" data-k="${k}">Link</button>` : ''}</div></div>`).join('')}
+    ${on ? `<div class="dica" style="margin-top:12px">Quer que os links antigos parem de funcionar sem desligar tudo? <button type="button" data-act="novoLink" style="background:none;border:0;color:var(--vinho);text-decoration:underline;padding:4px 0;font-size:13px">Gerar novo link</button></div>` : ''}
+    <div class="mAcoes"><button type="button" class="btn leve" data-act="fechar">Fechar</button></div>`);
+}
+async function salvarPerfil(d) {
+  const r = await sb.from('profiles').update(d).eq('id', me.id).select().single();
+  if (r.error) { toast(/column/i.test(r.error.message) ? 'Falta rodar o SQL do compartilhamento no Supabase.' : r.error.message); return false; }
+  perfil = r.data; return true;
+}
+
+/* ---------- estante pública ---------- */
+let pubCache = null;
+function rotaPublica() { const m = location.hash.match(/^#e\/([a-z0-9]+)(?:\/(\w+))?/i); return m ? { cod: m[1].toLowerCase(), lista: LISTAS[m[2]] ? m[2] : 'lido' } : null; }
+async function verPublico(rt) {
+  if (!$('#modal').hidden) fechar();
+  ['#login', '#app', '#nav', '#quem'].forEach(x => $(x).hidden = true);
+  const box = $('#publico'); box.hidden = false;
+  if (!pubCache || pubCache.cod !== rt.cod) {
+    $('#carreg').hidden = false; box.innerHTML = '';
+    const r = await sb.rpc('estante_publica', { cod: rt.cod });
+    pubCache = { cod: rt.cod, dados: r.error ? null : r.data };
+    $('#carreg').hidden = true;
+  }
+  const d = pubCache.dados;
+  const voltar = `<p style="text-align:center;margin:30px 0 0"><a href="/#" style="color:var(--vinho);font-weight:600">${me ? 'Voltar ao meu diário' : 'Criar o meu Diário da Leitora'}</a></p>`;
+  if (!d) { box.innerHTML = `<div class="vazio" style="margin-top:50px">Esta estante não está compartilhada.<br><span style="font-size:15px">O link pode ter sido desligado ou trocado.</span></div>${voltar}`; return; }
+  const k = rt.lista, todos = d.livros || [];
+  const lista = todos.filter(l => l.status === k);
+  let html = '', ano = '';
+  for (const l of lista) {
+    if (k === 'lido') { const a = (l.fim || '').slice(0, 4) || 'Sem data'; if (a !== ano) { html += `<div class="pubano">${a}</div>`; ano = a; } }
+    html += `<article class="card mini" style="cursor:default"><div class="lc" style="gap:12px;align-items:center">${capa(l, true)}<div><h3 style="font-size:18px">${esc(l.titulo)}</h3><div class="aut" style="font-size:15px">${esc(l.autora)}</div></div></div><div class="d">${l.nota ? `<div class="est">${estrelas(Number(l.nota))}</div>` : ''}</div></article>`;
+  }
+  box.innerHTML = `
+    <div class="tit" style="margin-top:22px"><h2>Estante de ${esc(d.nome)}</h2></div>
+    <p class="sub">${todos.filter(l => l.status === 'lido').length} livros lidos no Diário da Leitora.</p>
+    <div class="seg">${Object.entries(LISTAS).map(([c, v]) => `<button data-pub="${c}" aria-pressed="${c === k}">${v} (${todos.filter(l => l.status === c).length})</button>`).join('')}</div>
+    ${html || '<div class="vazio">Nada nesta lista por enquanto.</div>'}${voltar}`;
+}
+window.addEventListener('hashchange', () => setTimeout(boot, 0));
 
 /* ---------- formulários ---------- */
 function abrir(html) { $('#mBox').innerHTML = html; $('#modal').hidden = false; apagar = null; const f = $('#mBox input,#mBox select'); if (f && !('ontouchstart' in window)) f.focus(); }
@@ -652,6 +730,7 @@ document.addEventListener('click', async ev => {
   const m = ev.target.closest('[data-modo]'); if (m) return setModo(m.dataset.modo);
   const n = ev.target.closest('[data-aba]'); if (n) { aba = n.dataset.aba; render(); window.scrollTo(0, 0); return; }
   const pz = ev.target.closest('[data-pan]'); if (pz) { modoPan = pz.dataset.pan; render(); return; }
+  const pb = ev.target.closest('[data-pub]'); if (pb) { const rt = rotaPublica(); location.hash = 'e/' + rt.cod + '/' + pb.dataset.pub; return; }
   const s = ev.target.closest('[data-estante]'); if (s) { filtroEstante = s.dataset.estante; render(); return; }
   if (ev.target.id === 'modal') return fechar();
   const au = ev.target.closest('[data-autora]'); if (au) { ev.stopPropagation(); return telaAutora(au.dataset.autora); }
@@ -665,6 +744,16 @@ document.addEventListener('click', async ev => {
     case 'registrar': formNota(id); break;
     case 'editarNota': formNota(null, diario.find(e => e.id === id)); break;
     case 'fechar': fechar(); break;
+    case 'compartilhar': telaCompartilhar(); break;
+    case 'txtLista': enviar({ title: LISTAS[a.dataset.k], text: textoLista(a.dataset.k) }); break;
+    case 'urlLista': enviar({ title: LISTAS[a.dataset.k] + ' · ' + perfil.nome, url: linkLista(a.dataset.k) }); break;
+    case 'linkOnOff': {
+      const liga = !perfil.compartilhar, d = { compartilhar: liga };
+      if (liga && !perfil.codigo) d.codigo = novoCodigo();
+      if (await salvarPerfil(d)) { toast(liga ? 'Link público ligado.' : 'Link público desligado.'); telaCompartilhar(); }
+      break;
+    }
+    case 'novoLink': if (await salvarPerfil({ codigo: novoCodigo() })) { toast('Novo link gerado. Os antigos não funcionam mais.'); telaCompartilhar(); } break;
     case 'buscarCapa': buscarCapa(); break;
     case 'enviarCapa': $('#capaArq').click(); break;
     case 'tirarCapa': capaNova = null; capaArqNovo = null; $('#capaPrev').innerHTML = capa({ titulo: $('#bTit').value }); a.hidden = true; $('#capaMsg').textContent = ''; break;
@@ -688,6 +777,9 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#mod
 
 /* ---------- início ---------- */
 async function boot() {
+  const rt = rotaPublica();
+  if (rt) return verPublico(rt);
+  $('#publico').hidden = true;
   $('#carreg').hidden = true;
   const dentro = !!me;
   $('#login').hidden = dentro; $('#app').hidden = !dentro; $('#nav').hidden = !dentro; $('#quem').hidden = !dentro;
