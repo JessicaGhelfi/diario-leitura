@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diário da Leitora</title>
+<meta name="description" content="Diário da Leitora: livros, metas, ritmo e anotações.">
+<meta name="theme-color" content="#6b3f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diário da Leitora">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236b3f86'/%3E%3Cpath d='M32 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23ffb39a'/%3E%3Cpath d='M14 44c6-2 12-2 18 2 6-4 12-4 18-2v8c-6-2-12-2-18 2-6-4-12-4-18-2z' fill='%23fbefec'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236b3f86'/%3E%3Cpath d='M32 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23ffb39a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vinho:#6b3f86;--vinho2:#46285c;--ouro:#ee7f86;--ouro2:#ffb39a;--lilas:#b07cc6;--bg:#fbefec;--papel:#fff8f6;--tinta:#3a2342;--muted:#86698a;--linha:#efd9e4;--serif:"Noto Serif",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#f1def0 0,#fde7e3 260px,var(--bg) 520px) no-repeat,var(--bg);color:var(--tinta);font:16px/1.5 var(--sans);min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--vinho);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom))}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:46px;background:linear-gradient(120deg,#e9727f,#9a55b3);color:#fff;font-family:var(--serif);font-size:16px;box-shadow:0 3px 10px #9a55b340}
+.btn.sec{background:#f6e0ea;color:var(--vinho);box-shadow:none;font-family:var(--sans);font-weight:500;font-size:15px}
+.btn.leve{background:none;border:1px solid var(--linha);color:var(--vinho);box-shadow:none;font-family:var(--sans);font-size:15px}
+.btn.perigo{background:none;color:#9b2c2c;border:1px solid #e6c3c3;box-shadow:none;font-family:var(--sans);font-size:15px}
+.orn{display:flex;align-items:center;gap:12px;color:var(--ouro);margin:26px auto;max-width:420px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--ouro),transparent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:calc(18px + env(safe-area-inset-top)) 0 4px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.logo b{display:block;font:italic 600 40px/1 var(--serif);color:var(--vinho2);letter-spacing:-.5px}
+.logo span{font:italic 17px var(--serif);color:var(--vinho)}
+.quem{font-size:14px;color:var(--muted);text-align:right}
+.quem button{background:none;border:0;color:var(--vinho);text-decoration:underline;font-weight:600;padding:4px 0;min-height:32px}
+</style>
+<div class="wrap">
+<header>
+  <div class="logo"><b>Diário</b><span>da Leitora</span></div>
+  <div class="quem" id="quem" hidden><div id="quemNome"></div><button data-act="sair">Sair</button></div>
+</header>
+
+<style>
+#login{max-width:420px;margin:40px auto 0}
+#login h1{font-size:40px;line-height:1.05}
+#login p{font:italic 18px var(--serif);color:var(--muted);margin:8px 0 22px}
+.abas{display:flex;gap:8px;margin-bottom:16px}
+.abas button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--linha);background:var(--papel);color:var(--vinho);font-family:var(--serif);font-size:16px}
+.abas button[aria-pressed=true]{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--linha);border-radius:12px;background:#fffdf8;min-height:46px}
+textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:15px;color:var(--tinta)}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--vinho)}
+.erro{color:#9b2c2c;font-size:14px;min-height:20px;margin-top:10px}
+</style>
+<section id="login" hidden>
+  <h1>Cada página,<br>uma memória.</h1>
+  <p>Seu diário de leitura, com metas, ritmo e anotações.</p>
+  <div class="abas"><button data-modo="entrar" aria-pressed="true">Entrar</button><button data-modo="criar" aria-pressed="false">Criar conta</button></div>
+  <form id="fLogin">
+    <div id="campoNome" hidden><label for="lNome">Seu nome</label><input id="lNome" autocomplete="nickname" placeholder="Nome que as outras leitoras vão ver"></div>
+    <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
+    <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" minlength="6" required>
+    <div class="erro" id="lErro"></div>
+    <button class="btn" style="width:100%;margin-top:6px" id="lBtn">Entrar</button>
+  </form>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 6px}
+.stat{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:12px 10px;text-align:center}
+.stat b{display:block;font:600 28px/1.1 var(--serif);color:var(--vinho)}
+.stat span{font-size:13px;color:var(--muted)}
+.tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px}
+.tit h2{font-size:32px;line-height:1.1}
+.sub{font:italic 17px var(--serif);color:var(--muted);margin:2px 0 14px}
+.card{background:var(--papel);border:1px solid var(--linha);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 2px 12px #6b3f8612}
+.card h3{font-size:21px;line-height:1.2;color:var(--vinho2)}
+.aut{font:italic 16px var(--serif);color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:600;color:var(--vinho);background:#f6dde6;border-radius:99px;padding:2px 10px;margin:6px 6px 0 0}
+.chip.ouro{background:var(--vinho);color:#ffe2d8}
+.barra{height:10px;border-radius:99px;background:#f2dfe8;overflow:hidden;margin:12px 0 6px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--lilas),var(--ouro),var(--ouro2));border-radius:99px}
+.lin{font-size:15px;color:var(--tinta);margin:2px 0}
+.lin.meta{color:var(--vinho);font-weight:600}
+.lin.alerta{color:#9b2c2c;font-weight:600}
+.lin.junto{color:var(--muted);font-size:14px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.capa{flex:none;width:84px;aspect-ratio:2/3;border-radius:8px;object-fit:cover;background:linear-gradient(150deg,var(--lilas),var(--ouro) 70%,var(--ouro2));box-shadow:0 4px 10px #46285c33;display:grid;place-items:center;color:#fff;font:600 30px var(--serif)}
+.capa.p{width:46px;border-radius:5px;font-size:18px}
+.lc{display:flex;gap:16px;align-items:flex-start}
+.lc>div:not(.capa){flex:1}
+.tit .btn{min-height:40px;padding:8px 14px}
+.cform{display:flex;gap:14px;align-items:flex-end;margin-top:12px}
+.cform .capa{width:90px}
+.cform .bts{display:flex;flex-direction:column;gap:8px;flex:1}
+.cform .bts .btn{min-height:42px;padding:8px 12px}
+#capasRes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:12px}
+#capasRes button{border:2px solid transparent;border-radius:10px;padding:3px;background:var(--papel);text-align:left;font-size:11px;color:var(--muted);line-height:1.25}
+#capasRes button[aria-pressed=true]{border-color:var(--vinho)}
+#capasRes img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px}
+.vazio{text-align:center;padding:36px 10px;font:italic 19px var(--serif);color:var(--muted)}
+.vazio .btn{margin-top:16px}
+</style>
+<main id="app" hidden>
+  <section id="v-lendo"></section>
+  <section id="v-diario" hidden></section>
+  <section id="v-estante" hidden></section>
+  <section id="v-grupo" hidden></section>
+</main>
+
+<style>
+.dia{font:italic 600 16px var(--serif);color:var(--ouro);margin:22px 0 4px;text-transform:capitalize}
+.nota .liv{font:600 15px var(--serif);color:var(--vinho2)}
+.nota .pg{font-size:13px;color:var(--muted)}
+.nota p{margin:8px 0 0;font-family:var(--serif);white-space:pre-wrap}
+.nota blockquote{margin:10px 0 0;padding:6px 0 6px 14px;border-left:3px solid var(--ouro);font:italic 16px var(--serif);color:var(--vinho);white-space:pre-wrap}
+.nota .rod{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.nota .rod button{background:none;border:0;color:var(--vinho);text-decoration:underline;min-height:36px;padding:0 4px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--linha);background:var(--papel);color:var(--vinho);font-family:var(--serif);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+.mini{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;cursor:pointer}
+.mini .d{font-size:13px;color:var(--muted);text-align:right;flex:none}
+.est{color:var(--ouro);letter-spacing:1px}
+.membro{font:600 18px var(--serif);color:var(--vinho2);margin:18px 0 0}
+.gl{padding:12px 0;border-bottom:1px solid var(--linha)}
+.gl:last-child{border:0}
+.gl .barra{height:7px;margin:8px 0 2px}
+</style>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(100deg,#8a4f9e,var(--vinho2) 55%,#5a2f62);padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6;box-shadow:0 -4px 16px #46285c40}
+nav button{flex:1;max-width:170px;background:none;border:0;color:#f6d3dd;font:15px var(--serif);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 8px;min-height:58px;position:relative}
+nav button+button::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:#ffb39a55}
+nav svg{width:28px;height:28px;fill:none;stroke:var(--ouro2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=true]::after{content:"";position:absolute;bottom:0;left:22%;right:22%;height:3px;border-radius:3px;background:var(--ouro2)}
+nav button[aria-current=true]{color:#fff}
+</style>
+<nav id="nav" hidden>
+  <button data-aba="lendo" aria-current="true"><svg viewBox="0 0 24 24"><path d="M2.5 6c3.5-1.2 6.5-.8 9.5 1.5 3-2.3 6-2.7 9.5-1.5v12c-3.5-1.2-6.5-.8-9.5 1.5-3-2.3-6-2.7-9.5-1.5zM12 7.5v12M12 1.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg>Lendo</button>
+  <button data-aba="diario"><svg viewBox="0 0 24 24"><path d="M20 3c-7 1-12 6-13.5 13.5L5 21M20 3c-1 5-4 8-9 9.5M20 3l-3.5 9.5c-2 .5-4.5.8-7 1"/></svg>Diário</button>
+  <button data-aba="estante"><svg viewBox="0 0 24 24"><path d="M4 4h3.5v16H4zM9 6h3.5v14H9zM14.5 5.5l3.3-.8 3.2 14.6-3.3.7zM2.5 20.5h19M4 8h3.5M9 9.5h3.5"/></svg>Estante</button>
+  <button data-aba="grupo"><svg viewBox="0 0 24 24"><path d="M6 8l.9 2 2 .9-2 .9L6 13.8l-.9-2-2-.9 2-.9zM18 3.5l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8zM16 15l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9zM8.5 10l8-3.5M8 12.5l6.5 4"/></svg>Leitoras</button>
+</nav>
+
+<style>
+#modal{position:fixed;inset:0;background:#2b143899;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#modal[hidden]{display:none}
+#mBox{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+#mBox h2{font-size:26px;margin-bottom:4px}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.dica{font-size:13px;color:var(--muted);margin-top:4px}
+.mAcoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.mAcoes .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--vinho2);color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;text-align:center}
+#carreg{text-align:center;padding:60px 0;font:italic 18px var(--serif);color:var(--muted)}
+</style>
+<div id="carreg">Abrindo o diário…</div>
+<div id="modal" hidden><div id="mBox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SUPA_URL = 'https://plnsnfxilajutmagvyna.supabase.co';
+const SUPA_KEY = 'sb_publishable_uru0WH9dwJHaA2ymdHo97A__Hkg-dWa';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+let me = null, perfil = null, livros = [], diario = [];
+let grupo = { perfis: [], livros: [], notas: [] };
+let aba = 'lendo', filtroLivro = '', filtroEstante = 'lendo', modoLogin = 'entrar', apagar = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const fmt = s => s ? s.split('-').reverse().join('/') : '';
+const diasAte = s => Math.round((parse(s) - parse(hoje())) / 864e5);
+const fmtDia = s => new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s));
+const pags = e => (e.pagina_ate != null && e.pagina_de != null) ? Math.max(0, e.pagina_ate - e.pagina_de) : 0;
+const estrelas = n => n ? '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n)) : '';
+const capa = (l, peq) => (l.capa_url && /^https:\/\//.test(l.capa_url)) ? `<img class="capa${peq ? ' p' : ''}" src="${esc(l.capa_url)}" alt="" loading="lazy">` : `<div class="capa${peq ? ' p' : ''}" aria-hidden="true">${esc((l.titulo || '?').trim().charAt(0).toUpperCase())}</div>`;
+const nomeDe = id => (grupo.perfis.find(p => p.id === id) || {}).nome || 'Leitora';
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600);
+}
+
+/* ---------- login ---------- */
+function setModo(m) {
+  modoLogin = m;
+  document.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
+  $('#campoNome').hidden = m !== 'criar';
+  $('#lNome').required = m === 'criar';
+  $('#lBtn').textContent = m === 'criar' ? 'Criar conta' : 'Entrar';
+  $('#lSenha').autocomplete = m === 'criar' ? 'new-password' : 'current-password';
+  $('#lErro').textContent = '';
+}
+function traduz(msg) {
+  if (/invalid login/i.test(msg)) return 'E-mail ou senha incorretos.';
+  if (/already registered/i.test(msg)) return 'Esse e-mail já tem conta. Use "Entrar".';
+  if (/password should be/i.test(msg)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (/email not confirmed/i.test(msg)) return 'Confirme o e-mail antes de entrar (veja sua caixa de entrada).';
+  if (/rate limit/i.test(msg)) return 'Muitas tentativas. Espere alguns minutos.';
+  return msg;
+}
+$('#fLogin').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const email = $('#lEmail').value.trim(), password = $('#lSenha').value, nome = $('#lNome').value.trim();
+  $('#lBtn').disabled = true; $('#lErro').textContent = '';
+  let r;
+  if (modoLogin === 'criar') r = await sb.auth.signUp({ email, password, options: { data: { nome } } });
+  else r = await sb.auth.signInWithPassword({ email, password });
+  $('#lBtn').disabled = false;
+  if (r.error) { $('#lErro').textContent = traduz(r.error.message); return; }
+  if (modoLogin === 'criar' && !r.data.session) $('#lErro').textContent = 'Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.';
+});
+
+/* ---------- dados ---------- */
+async function carregarPerfil() {
+  const { data } = await sb.from('profiles').select('*').eq('id', me.id).maybeSingle();
+  if (data) { perfil = data; return; }
+  const nome = (me.user_metadata && me.user_metadata.nome) || me.email.split('@')[0];
+  const r = await sb.from('profiles').upsert({ id: me.id, nome }).select().single();
+  perfil = r.data || { id: me.id, nome };
+}
+async function carregar() {
+  const [a, b, c, d, e] = await Promise.all([
+    sb.from('books').select('*').eq('user_id', me.id).order('criado_em', { ascending: false }),
+    sb.from('entries').select('*').eq('user_id', me.id).order('dia', { ascending: false }).order('criado_em', { ascending: false }).limit(500),
+    sb.from('profiles').select('*'),
+    sb.from('books').select('id,user_id,titulo,autora,paginas,pagina_atual,status,clube,meta,nota,resenha,fim,capa_url').in('status', ['lendo', 'lido']).order('criado_em', { ascending: false }).limit(400),
+    sb.from('entries').select('*').eq('publico', true).order('criado_em', { ascending: false }).limit(50)
+  ]);
+  const err = [a, b, c, d, e].find(x => x.error);
+  if (err) toast('Erro ao carregar: ' + err.error.message);
+  livros = a.data || []; diario = b.data || [];
+  grupo = { perfis: c.data || [], livros: d.data || [], notas: e.data || [] };
+}
+
+/* ---------- telas ---------- */
+function cardLivro(l) {
+  const pct = l.paginas ? Math.min(100, Math.round(l.pagina_atual / l.paginas * 100)) : 0;
+  let meta = '', ritmo = '';
+  if (l.meta) {
+    const d = diasAte(l.meta), falta = l.paginas ? Math.max(0, l.paginas - l.pagina_atual) : null;
+    if (d > 0) meta = `<p class="lin meta">Meta: ${fmt(l.meta)} · ${d} ${d === 1 ? 'dia' : 'dias'} para a meta</p>`;
+    else if (d === 0) meta = `<p class="lin alerta">Meta: hoje!</p>`;
+    else meta = `<p class="lin alerta">Meta passou há ${-d} ${d === -1 ? 'dia' : 'dias'} (${fmt(l.meta)})</p>`;
+    if (falta != null && falta > 0) ritmo = `<p class="lin">Ritmo: cerca de ${Math.ceil(falta / Math.max(d + 1, 1))} páginas por dia</p>`;
+  }
+  const junto = grupo.livros.filter(g => g.user_id !== me.id && g.status === 'lendo' && norm(g.titulo) === norm(l.titulo)).map(g => nomeDe(g.user_id));
+  return `<article class="card">
+    <div class="lc">${capa(l)}<div>
+    <h3>${esc(l.titulo)}</h3>
+    <div class="aut">${esc(l.autora)}</div>
+    ${l.clube ? '<span class="chip ouro">Clube</span>' : ''}
+    </div></div>
+    <div class="barra"><i style="width:${pct}%"></i></div>
+    <p class="lin">${l.paginas ? `Pág. ${l.pagina_atual} de ${l.paginas} · ${pct}%` : `Pág. ${l.pagina_atual} <span style="color:var(--muted)">(informe o total de páginas para ver o progresso)</span>`}</p>
+    ${meta}${ritmo}
+    ${junto.length ? `<p class="lin junto">Lendo junto: ${esc(junto.join(', '))}</p>` : ''}
+    <div class="acoes"><button class="btn" data-act="registrar" data-id="${l.id}">Registrar leitura</button><button class="btn sec" data-act="editarLivro" data-id="${l.id}">Editar</button></div>
+  </article>`;
+}
+
+function seqDias() {
+  const set = new Set(diario.map(e => e.dia));
+  const d = parse(hoje());
+  if (!set.has(iso(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function telaLendo() {
+  const ano = hoje().slice(0, 4), mes = hoje().slice(0, 7);
+  const lidosAno = livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(ano)).length;
+  const pagMes = diario.filter(e => e.dia.startsWith(mes)).reduce((s, e) => s + pags(e), 0);
+  const lendo = livros.filter(l => l.status === 'lendo').sort((a, b) => (a.meta || '9999').localeCompare(b.meta || '9999'));
+  $('#v-lendo').innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${lidosAno}</b><span>lidos em ${ano}</span></div>
+      <div class="stat"><b>${pagMes}</b><span>páginas no mês</span></div>
+      <div class="stat"><b>${seqDias()}</b><span>dias seguidos</span></div>
+    </div>
+    <div class="orn">✦</div>
+    <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
+    <p class="sub">As histórias abertas na cabeceira.</p>
+    ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}`;
+}
+
+function telaDiario() {
+  const lista = diario.filter(e => !filtroLivro || e.book_id === filtroLivro);
+  const opcoes = livros.map(l => `<option value="${l.id}" ${l.id === filtroLivro ? 'selected' : ''}>${esc(l.titulo)}</option>`).join('');
+  let html = '', ultimo = '';
+  for (const e of lista) {
+    if (e.dia !== ultimo) { html += `<div class="dia">${esc(fmtDia(e.dia))}</div>`; ultimo = e.dia; }
+    html += notaCard(e, true);
+  }
+  $('#v-diario').innerHTML = `
+    <div class="tit" style="margin-top:22px"><h2>Meu diário</h2></div>
+    <p class="sub">O que cada leitura deixou em você.</p>
+    <select id="filtroLivro" aria-label="Filtrar por livro"><option value="">Todos os livros</option>${opcoes}</select>
+    ${html || `<div class="vazio">Nenhuma página registrada ainda.<br>Toque em "Registrar leitura" em um livro.</div>`}`;
+}
+
+function notaCard(e, minha) {
+  const l = livros.find(x => x.id === e.book_id) || grupo.livros.find(x => x.id === e.book_id) || {};
+  const p = pags(e);
+  return `<article class="card nota">
+    <div class="liv">${esc(l.titulo || 'Livro')}</div>
+    ${e.pagina_ate != null ? `<div class="pg">${e.pagina_de != null ? `Págs. ${e.pagina_de}–${e.pagina_ate}` : `Até a pág. ${e.pagina_ate}`}${p ? ` · ${p} páginas` : ''}</div>` : ''}
+    ${e.texto ? `<p>${esc(e.texto)}</p>` : ''}
+    ${e.citacao ? `<blockquote>${esc(e.citacao)}</blockquote>` : ''}
+    <div class="rod">${minha
+      ? `<span>${e.publico ? '✦ compartilhada' : 'só eu vejo'}</span><span><button data-act="editarNota" data-id="${e.id}">Editar</button></span>`
+      : `<span>${esc(nomeDe(e.user_id))} · ${fmt(e.dia)}</span>`}</div>
+  </article>`;
+}
+
+function telaEstante() {
+  const nomes = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lidos', abandonado: 'Abandonados' };
+  const lista = livros.filter(l => l.status === filtroEstante);
+  if (filtroEstante === 'lido') lista.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+  $('#v-estante').innerHTML = `
+    <div class="tit" style="margin-top:22px"><h2>Minha estante</h2></div>
+    <p class="sub">Os livros da minha jornada literária.</p>
+    <div class="seg">${Object.entries(nomes).map(([k, v]) => `<button data-estante="${k}" aria-pressed="${k === filtroEstante}">${v} (${livros.filter(l => l.status === k).length})</button>`).join('')}</div>
+    ${lista.length ? lista.map(l => `<article class="card mini" data-act="editarLivro" data-id="${l.id}">
+        <div class="lc" style="gap:12px;align-items:center">${capa(l, true)}<div><h3 style="font-size:18px">${esc(l.titulo)}</h3><div class="aut" style="font-size:15px">${esc(l.autora)}</div>${l.clube ? '<span class="chip ouro">Clube</span>' : ''}</div></div>
+        <div class="d">${l.status === 'lido' ? `<div class="est">${estrelas(l.nota)}</div>${fmt(l.fim)}` : l.paginas ? `${l.paginas} págs.` : ''}</div>
+      </article>`).join('') : `<div class="vazio">Nada aqui por enquanto.</div>`}
+    <div style="text-align:center;margin-top:16px"><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`;
+}
+
+function telaGrupo() {
+  const lendo = grupo.livros.filter(l => l.status === 'lendo');
+  const porPessoa = {};
+  lendo.forEach(l => (porPessoa[l.user_id] = porPessoa[l.user_id] || []).push(l));
+  const ids = Object.keys(porPessoa).sort((a, b) => a === me.id ? -1 : b === me.id ? 1 : nomeDe(a).localeCompare(nomeDe(b)));
+  const blocoPessoas = ids.map(id => `<div class="membro">${esc(nomeDe(id))}${id === me.id ? ' <span style="font:italic 14px var(--serif);color:var(--muted)">(você)</span>' : ''}</div>
+    <div class="card" style="padding:4px 16px">${porPessoa[id].map(l => {
+      const pct = l.paginas ? Math.min(100, Math.round(l.pagina_atual / l.paginas * 100)) : 0;
+      return `<div class="gl lc" style="gap:12px">${capa(l, true)}<div><div style="font:600 16px var(--serif);color:var(--vinho2)">${esc(l.titulo)} ${l.clube ? '<span class="chip ouro" style="margin:0 0 0 4px">Clube</span>' : ''}</div>
+        <div class="aut" style="font-size:14px">${esc(l.autora)}</div>
+        <div class="barra"><i style="width:${pct}%"></i></div>
+        <div style="font-size:13px;color:var(--muted)">${l.paginas ? `${pct}% · pág. ${l.pagina_atual} de ${l.paginas}` : `pág. ${l.pagina_atual}`}${l.meta ? ` · meta ${fmt(l.meta)}` : ''}</div></div></div>`;
+    }).join('')}</div>`).join('');
+  const recentes = grupo.livros.filter(l => l.status === 'lido' && l.fim).sort((a, b) => b.fim.localeCompare(a.fim)).slice(0, 10);
+  $('#v-grupo').innerHTML = `
+    <div class="tit" style="margin-top:22px"><h2>As leitoras</h2></div>
+    <p class="sub">Quem está lendo o quê, agora.</p>
+    ${blocoPessoas || '<div class="vazio">Ninguém registrou leitura ainda.</div>'}
+    <div class="orn">✦</div>
+    <div class="tit"><h2>Anotações compartilhadas</h2></div>
+    <p class="sub">Trechos e impressões que as leitoras abriram para o grupo.</p>
+    ${grupo.notas.length ? grupo.notas.map(e => notaCard(e, false)).join('') : '<div class="vazio">Nenhuma anotação compartilhada ainda.</div>'}
+    ${recentes.length ? `<div class="orn">✦</div><div class="tit"><h2>Histórias concluídas</h2></div><p class="sub">Os últimos livros finalizados no grupo.</p>
+      <div class="card" style="padding:4px 16px">${recentes.map(l => `<div class="gl"><div style="font:600 16px var(--serif);color:var(--vinho2)">${esc(l.titulo)}</div>
+        <div style="font-size:13px;color:var(--muted)">${esc(nomeDe(l.user_id))} · ${fmt(l.fim)} <span class="est">${estrelas(l.nota)}</span></div>
+        ${l.resenha ? `<p style="margin:6px 0 0;font:italic 15px var(--serif)">${esc(l.resenha)}</p>` : ''}</div>`).join('')}</div>` : ''}`;
+}
+
+function render() {
+  ({ lendo: telaLendo, diario: telaDiario, estante: telaEstante, grupo: telaGrupo })[aba]();
+  ['lendo', 'diario', 'estante', 'grupo'].forEach(a => $('#v-' + a).hidden = a !== aba);
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === aba));
+}
+
+/* ---------- formulários ---------- */
+function abrir(html) { $('#mBox').innerHTML = html; $('#modal').hidden = false; apagar = null; const f = $('#mBox input,#mBox select'); if (f && !('ontouchstart' in window)) f.focus(); }
+function fechar() { $('#modal').hidden = true; $('#mBox').innerHTML = ''; }
+
+let capaNova = null, capaArqNovo = null, livroBase = 0;
+function baseDo(l) {
+  if (!l || !l.id) return 0;
+  return diario.some(e => e.book_id === l.id && e.pagina_ate != null) ? (l.pagina_atual || 0) : 0;
+}
+function atualizaConta() {
+  const box = $('#contaBox'); if (!box) return;
+  const pag = Number($('#bPag').value) || null, st = $('#bSt').value;
+  let atu = Number($('#bAtu').value) || 0;
+  if (st === 'lido' && pag) atu = pag;
+  const delta = atu - livroBase;
+  box.hidden = delta <= 0;
+  if (delta > 0) $('#contaTxt').textContent = `Contar ${delta} ${delta === 1 ? 'página' : 'páginas'} como lidas hoje`;
+}
+function formLivro(l) {
+  l = l || { status: 'lendo', pagina_atual: 0, inicio: hoje() };
+  capaNova = undefined; capaArqNovo = null; livroBase = baseDo(l);
+  const st = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lido', abandonado: 'Abandonado' };
+  abrir(`<h2>${l.id ? 'Editar livro' : 'Novo livro'}</h2>
+  <form id="fLivro" data-id="${l.id || ''}">
+    <div class="cform"><span id="capaPrev">${capa(l)}</span><div class="bts">
+      <button type="button" class="btn sec" data-act="buscarCapa">Buscar capa</button>
+      <button type="button" class="btn leve" data-act="enviarCapa">Enviar foto</button>
+      <button type="button" class="btn leve" data-act="tirarCapa" ${l.capa_url ? '' : 'hidden'} id="tirarCapa">Remover capa</button>
+    </div></div>
+    <input type="file" id="capaArq" accept="image/*" hidden>
+    <div class="dica" id="capaMsg"></div>
+    <div id="capasRes"></div>
+    <label for="bTit">Título</label><input id="bTit" required value="${esc(l.titulo)}">
+    <label for="bAut">Autora / autor</label><input id="bAut" value="${esc(l.autora)}">
+    <div class="duas">
+      <div><label for="bPag">Total de páginas</label><input id="bPag" type="number" inputmode="numeric" min="1" value="${l.paginas ?? ''}"></div>
+      <div><label for="bAtu">Página atual</label><input id="bAtu" type="number" inputmode="numeric" min="0" value="${l.pagina_atual ?? 0}"></div>
+    </div>
+    <div id="contaBox" hidden><label class="chk"><input type="checkbox" id="bConta" checked> <span id="contaTxt">Contar essas páginas como lidas hoje</span></label>
+    <div class="dica">Marcado, as páginas entram no diário de hoje e nos contadores. Desmarcado, ficam só como ponto de partida.</div></div>
+    <label for="bSt">Situação</label><select id="bSt">${Object.entries(st).map(([k, v]) => `<option value="${k}" ${k === l.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" id="bClube" ${l.clube ? 'checked' : ''}> Leitura do clube / coletiva</label>
+    <label for="bMeta">Meta para terminar</label><input id="bMeta" type="date" value="${l.meta || ''}">
+    <div class="duas">
+      <div><label for="bIni">Comecei em</label><input id="bIni" type="date" value="${l.inicio || ''}"></div>
+      <div><label for="bFim">Terminei em</label><input id="bFim" type="date" value="${l.fim || ''}"></div>
+    </div>
+    <label for="bNota">Nota</label><select id="bNota"><option value="">Sem nota</option>${[5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1].map(n => `<option value="${n}" ${Number(l.nota) === n ? 'selected' : ''}>${n} ${estrelas(n)}</option>`).join('')}</select>
+    <label for="bRes">Resenha curta</label><textarea id="bRes" placeholder="O que achei do livro">${esc(l.resenha)}</textarea>
+    <div class="dica">A resenha e a nota aparecem para as leitoras quando o livro estiver como Lido.</div>
+    <div class="erro" id="bErro"></div>
+    <div class="mAcoes"><button type="button" class="btn leve" data-act="fechar">Cancelar</button><button class="btn">Salvar</button></div>
+    ${l.id ? `<div class="mAcoes"><button type="button" class="btn perigo" data-act="apagarLivro" data-id="${l.id}">Excluir livro</button></div>` : ''}
+  </form>`);
+  atualizaConta();
+}
+
+async function buscarCapa() {
+  const q = [$('#bTit').value.trim(), $('#bAut').value.trim()].filter(Boolean).join(' ');
+  const res = $('#capasRes'), msg = $('#capaMsg');
+  if (!q) { msg.textContent = 'Escreva o título primeiro.'; return; }
+  msg.textContent = 'Procurando capas…'; res.innerHTML = '';
+  try {
+    const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    const itens = (j.items || []).map(i => i.volumeInfo || {}).filter(v => v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail));
+    if (!itens.length) { msg.textContent = 'Nenhuma capa encontrada. Use "Enviar foto".'; return; }
+    msg.textContent = 'Toque na capa certa:';
+    res.innerHTML = itens.slice(0, 12).map((v, i) => {
+      const url = (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail).replace(/^http:/, 'https:').replace('&edge=curl', '');
+      return `<button type="button" data-capa="${esc(url)}" data-pag="${Number(v.pageCount) || ''}" data-aut="${esc((v.authors || []).join(', '))}" aria-pressed="false"><img src="${esc(url)}" alt="" loading="lazy">${esc(v.title || '')}${v.language ? ' · ' + esc(v.language) : ''}</button>`;
+    }).join('');
+  } catch (e) { msg.textContent = 'Não consegui buscar agora. Tente de novo ou use "Enviar foto".'; }
+}
+function escolherCapa(b) {
+  document.querySelectorAll('#capasRes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  capaNova = b.dataset.capa; capaArqNovo = null;
+  $('#capaPrev').innerHTML = `<img class="capa" src="${esc(capaNova)}" alt="">`;
+  if (!$('#bPag').value && b.dataset.pag) { $('#bPag').value = b.dataset.pag; atualizaConta(); }
+  if (!$('#bAut').value && b.dataset.aut) $('#bAut').value = b.dataset.aut;
+  $('#tirarCapa').hidden = false; $('#capaMsg').textContent = 'Capa escolhida. Toque em Salvar.';
+}
+function reduzir(file) {
+  return new Promise((ok, erro) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const w = Math.min(600, img.width), h = Math.round(img.height * w / img.width);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : erro(new Error('imagem')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => erro(new Error('imagem'));
+    img.src = url;
+  });
+}
+async function arquivoCapa(file) {
+  if (!file) return;
+  try {
+    capaArqNovo = await reduzir(file); capaNova = undefined;
+    $('#capaPrev').innerHTML = `<img class="capa" src="${URL.createObjectURL(capaArqNovo)}" alt="">`;
+    $('#tirarCapa').hidden = false; $('#capaMsg').textContent = 'Foto pronta. Toque em Salvar.';
+    document.querySelectorAll('#capasRes button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  } catch (e) { $('#capaMsg').textContent = 'Não consegui ler essa imagem. Tente outra.'; }
+}
+
+function formNota(livroId, e) {
+  const l = livros.find(x => x.id === (e ? e.book_id : livroId));
+  e = e || { dia: hoje(), publico: false, pagina_de: l ? l.pagina_atual : null };
+  const opcoes = livros.filter(x => x.status === 'lendo' || x.id === (l && l.id)).map(x => `<option value="${x.id}" ${l && x.id === l.id ? 'selected' : ''}>${esc(x.titulo)}</option>`).join('');
+  abrir(`<h2>${e.id ? 'Editar anotação' : 'Registrar leitura'}</h2>
+  <form id="fNota" data-id="${e.id || ''}">
+    <label for="nLiv">Livro</label><select id="nLiv" required ${e.id ? 'disabled' : ''}>${opcoes}</select>
+    <div class="duas">
+      <div><label for="nDia">Dia</label><input id="nDia" type="date" required value="${e.dia}"></div>
+      <div><label for="nAte">Parei na página</label><input id="nAte" type="number" inputmode="numeric" min="0" value="${e.pagina_ate ?? ''}"></div>
+    </div>
+    <div class="dica" id="nDe">${e.pagina_de != null ? `Você estava na página ${e.pagina_de}.` : ''}</div>
+    <label for="nTxt">Como foi a leitura?</label><textarea id="nTxt" placeholder="Impressões, teorias, o que sentiu">${esc(e.texto)}</textarea>
+    <label for="nCit">Trecho favorito</label><textarea id="nCit" placeholder="Uma frase para guardar">${esc(e.citacao)}</textarea>
+    <label class="chk"><input type="checkbox" id="nPub" ${e.publico ? 'checked' : ''}> Compartilhar com as leitoras</label>
+    <div class="dica">Desmarcado, só você vê o texto. O progresso de páginas aparece para o grupo de qualquer forma.</div>
+    <div class="erro" id="nErro"></div>
+    <div class="mAcoes"><button type="button" class="btn leve" data-act="fechar">Cancelar</button><button class="btn">Salvar</button></div>
+    ${e.id ? `<div class="mAcoes"><button type="button" class="btn perigo" data-act="apagarNota" data-id="${e.id}">Excluir anotação</button></div>` : ''}
+  </form>`);
+}
+
+async function salvarLivro(f) {
+  const v = id => $(id).value.trim();
+  const num = id => v(id) === '' ? null : Number(v(id));
+  const d = {
+    titulo: v('#bTit'), autora: v('#bAut') || null, paginas: num('#bPag'), pagina_atual: num('#bAtu') || 0,
+    status: v('#bSt'), clube: $('#bClube').checked, meta: v('#bMeta') || null, inicio: v('#bIni') || null,
+    fim: v('#bFim') || null, nota: num('#bNota'), resenha: v('#bRes') || null
+  };
+  if (d.status === 'lido' && !d.fim) d.fim = hoje();
+  if (d.status === 'lido' && d.paginas) d.pagina_atual = d.paginas;
+  if (d.status === 'lendo' && !d.inicio) d.inicio = hoje();
+  const btn = f.querySelector('button:not([type])'); btn.disabled = true;
+  if (capaArqNovo) {
+    const caminho = me.id + '/' + Date.now() + '.jpg';
+    const up = await sb.storage.from('capas').upload(caminho, capaArqNovo, { contentType: 'image/jpeg' });
+    if (up.error) { $('#bErro').textContent = 'Não consegui enviar a foto: ' + up.error.message; btn.disabled = false; return; }
+    d.capa_url = sb.storage.from('capas').getPublicUrl(caminho).data.publicUrl;
+  } else if (capaNova !== undefined) d.capa_url = capaNova;
+  const delta = d.pagina_atual - livroBase, conta = $('#bConta') && $('#bConta').checked && delta > 0;
+  const r = f.dataset.id ? await sb.from('books').update(d).eq('id', f.dataset.id).select().single() : await sb.from('books').insert(d).select().single();
+  btn.disabled = false;
+  if (r.error) { $('#bErro').textContent = r.error.message; return; }
+  if (conta) {
+    const e = await sb.from('entries').insert({ book_id: r.data.id, dia: hoje(), pagina_de: livroBase, pagina_ate: d.pagina_atual, publico: false });
+    if (e.error) toast('Livro salvo, mas as páginas não entraram no diário: ' + e.error.message);
+  }
+  fechar(); toast(f.dataset.id ? 'Livro atualizado.' : 'Livro adicionado à estante.');
+  await carregar(); render();
+}
+
+async function salvarNota(f) {
+  const id = f.dataset.id;
+  const velho = id ? diario.find(x => x.id === id) : null;
+  const bookId = velho ? velho.book_id : $('#nLiv').value;
+  const l = livros.find(x => x.id === bookId);
+  if (!l) { $('#nErro').textContent = 'Escolha um livro.'; return; }
+  const ate = $('#nAte').value === '' ? null : Number($('#nAte').value);
+  const d = { book_id: bookId, dia: $('#nDia').value, pagina_ate: ate, texto: $('#nTxt').value.trim() || null, citacao: $('#nCit').value.trim() || null, publico: $('#nPub').checked };
+  if (!id) d.pagina_de = ate != null ? l.pagina_atual : null;
+  if (!id && ate == null && !d.texto && !d.citacao) { $('#nErro').textContent = 'Informe a página ou escreva algo.'; return; }
+  if (!id && ate != null && ate < l.pagina_atual) { $('#nErro').textContent = `Você já estava na página ${l.pagina_atual}.`; return; }
+  const r = id ? await sb.from('entries').update(d).eq('id', id) : await sb.from('entries').insert(d);
+  if (r.error) { $('#nErro').textContent = r.error.message; return; }
+  let msg = 'Leitura registrada.';
+  if (!id && ate != null && ate > l.pagina_atual) {
+    const upd = { pagina_atual: ate };
+    if (l.paginas && ate >= l.paginas) { upd.status = 'lido'; upd.fim = d.dia; msg = 'História concluída! ✦ Dê sua nota na Estante.'; }
+    await sb.from('books').update(upd).eq('id', l.id);
+  }
+  fechar(); toast(id ? 'Anotação atualizada.' : msg);
+  await carregar(); render();
+}
+
+async function confirmarApagar(btn, tabela, rotulo) {
+  if (apagar !== btn.dataset.id) { apagar = btn.dataset.id; btn.textContent = 'Toque de novo para confirmar'; return; }
+  const r = await sb.from(tabela).delete().eq('id', btn.dataset.id);
+  if (r.error) { toast(r.error.message); return; }
+  fechar(); toast(rotulo); await carregar(); render();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async ev => {
+  const m = ev.target.closest('[data-modo]'); if (m) return setModo(m.dataset.modo);
+  const n = ev.target.closest('[data-aba]'); if (n) { aba = n.dataset.aba; render(); window.scrollTo(0, 0); return; }
+  const s = ev.target.closest('[data-estante]'); if (s) { filtroEstante = s.dataset.estante; render(); return; }
+  if (ev.target.id === 'modal') return fechar();
+  const cp = ev.target.closest('[data-capa]'); if (cp) return escolherCapa(cp);
+  const a = ev.target.closest('[data-act]'); if (!a) return;
+  const id = a.dataset.id;
+  switch (a.dataset.act) {
+    case 'sair': await sb.auth.signOut(); break;
+    case 'novoLivro': formLivro(); break;
+    case 'editarLivro': formLivro(livros.find(l => l.id === id)); break;
+    case 'registrar': formNota(id); break;
+    case 'editarNota': formNota(null, diario.find(e => e.id === id)); break;
+    case 'fechar': fechar(); break;
+    case 'buscarCapa': buscarCapa(); break;
+    case 'enviarCapa': $('#capaArq').click(); break;
+    case 'tirarCapa': capaNova = null; capaArqNovo = null; $('#capaPrev').innerHTML = capa({ titulo: $('#bTit').value }); a.hidden = true; $('#capaMsg').textContent = ''; break;
+    case 'apagarLivro': confirmarApagar(a, 'books', 'Livro excluído.'); break;
+    case 'apagarNota': confirmarApagar(a, 'entries', 'Anotação excluída.'); break;
+  }
+});
+document.addEventListener('change', ev => {
+  if (ev.target.id === 'capaArq') { arquivoCapa(ev.target.files[0]); ev.target.value = ''; }
+  if (ev.target.id === 'bSt') atualizaConta();
+  if (ev.target.id === 'filtroLivro') { filtroLivro = ev.target.value; render(); }
+  if (ev.target.id === 'nLiv') { const l = livros.find(x => x.id === ev.target.value); $('#nDe').textContent = l ? `Você estava na página ${l.pagina_atual}.` : ''; }
+});
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'fLivro') { ev.preventDefault(); salvarLivro(ev.target); }
+  if (ev.target.id === 'fNota') { ev.preventDefault(); salvarNota(ev.target); }
+});
+document.addEventListener('input', ev => { if (ev.target.id === 'bAtu' || ev.target.id === 'bPag') atualizaConta(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#modal').hidden) fechar(); });
+
+/* ---------- início ---------- */
+async function boot() {
+  $('#carreg').hidden = true;
+  const dentro = !!me;
+  $('#login').hidden = dentro; $('#app').hidden = !dentro; $('#nav').hidden = !dentro; $('#quem').hidden = !dentro;
+  if (!dentro) { setModo(modoLogin); return; }
+  $('#carreg').hidden = false; $('#app').hidden = true;
+  await carregarPerfil();
+  $('#quemNome').textContent = perfil.nome;
+  await carregar();
+  $('#carreg').hidden = true; $('#app').hidden = false;
+  render();
+}
+let iniciou = false;
+sb.auth.onAuthStateChange((_ev, sess) => {
+  const u = sess ? sess.user : null;
+  if (iniciou && (u && u.id) === (me && me.id)) return;
+  iniciou = true; me = u; setTimeout(boot, 0);
+});
+}
+</script>
+</body>
+</html>
