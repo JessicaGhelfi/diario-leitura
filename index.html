@@ -305,7 +305,8 @@ function telaLendo() {
     <div class="orn">✦</div>
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
-    ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}`;
+    ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 3</p>`;
 }
 
 function telaDiario() {
