@@ -289,35 +289,39 @@ function seqDias() {
   return n;
 }
 
+function paginasNo(pref) {
+  const ini = pref.length === 4 ? pref + '-01-01' : pref + '-01';
+  const porLivro = {};
+  diario.forEach(e => {
+    const b = porLivro[e.book_id] = porLivro[e.book_id] || { per: 0, antes: 0 };
+    if (e.dia.startsWith(pref)) b.per += pags(e); else if (e.dia < ini) b.antes += pags(e);
+  });
+  let total = 0;
+  new Set([...Object.keys(porLivro), ...livros.map(l => l.id)]).forEach(id => {
+    const b = porLivro[id] || { per: 0, antes: 0 }, l = livros.find(x => x.id === id);
+    let n = b.per;
+    if (l && l.status === 'lido' && (l.fim || '').startsWith(pref) && l.paginas) n = Math.max(n, l.paginas - b.antes);
+    total += Math.max(0, n);
+  });
+  return total;
+}
+
 function telaLendo() {
   const ano = hoje().slice(0, 4), mes = hoje().slice(0, 7);
   const lidosAno = livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(ano)).length;
-  const ini = mes + '-01';
-  const porLivro = {};
-  diario.forEach(e => {
-    const b = porLivro[e.book_id] = porLivro[e.book_id] || { mes: 0, antes: 0 };
-    if (e.dia.startsWith(mes)) b.mes += pags(e); else if (e.dia < ini) b.antes += pags(e);
-  });
-  let pagMes = 0;
-  const ids = new Set([...Object.keys(porLivro), ...livros.map(l => l.id)]);
-  ids.forEach(id => {
-    const b = porLivro[id] || { mes: 0, antes: 0 }, l = livros.find(x => x.id === id);
-    let n = b.mes;
-    if (l && l.status === 'lido' && (l.fim || '').startsWith(mes) && l.paginas) n = Math.max(n, l.paginas - b.antes);
-    pagMes += Math.max(0, n);
-  });
+  const pagMes = paginasNo(mes), pagAno = paginasNo(ano);
   const lendo = livros.filter(l => l.status === 'lendo').sort((a, b) => (a.meta || '9999').localeCompare(b.meta || '9999'));
   $('#v-lendo').innerHTML = `
     <div class="stats">
       <div class="stat"><b>${lidosAno}</b><span>lidos em ${ano}</span></div>
-      <div class="stat"><b>${pagMes}</b><span>páginas no mês</span></div>
-      <div class="stat"><b>${seqDias()}</b><span>dias seguidos</span></div>
+      <div class="stat"><b>${pagMes.toLocaleString('pt-BR')}</b><span>páginas no mês</span></div>
+      <div class="stat"><b>${pagAno.toLocaleString('pt-BR')}</b><span>páginas em ${ano}</span></div>
     </div>
     <div class="orn">✦</div>
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 4</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 5</p>`;
 }
 
 function telaDiario() {
