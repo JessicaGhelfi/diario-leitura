@@ -292,9 +292,20 @@ function seqDias() {
 function telaLendo() {
   const ano = hoje().slice(0, 4), mes = hoje().slice(0, 7);
   const lidosAno = livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(ano)).length;
-  const comDiario = new Set(diario.filter(e => e.pagina_ate != null).map(e => e.book_id));
-  const pagMes = diario.filter(e => e.dia.startsWith(mes)).reduce((s, e) => s + pags(e), 0)
-    + livros.filter(l => l.status === 'lido' && (l.fim || '').startsWith(mes) && l.paginas && !comDiario.has(l.id)).reduce((s, l) => s + l.paginas, 0);
+  const ini = mes + '-01';
+  const porLivro = {};
+  diario.forEach(e => {
+    const b = porLivro[e.book_id] = porLivro[e.book_id] || { mes: 0, antes: 0 };
+    if (e.dia.startsWith(mes)) b.mes += pags(e); else if (e.dia < ini) b.antes += pags(e);
+  });
+  let pagMes = 0;
+  const ids = new Set([...Object.keys(porLivro), ...livros.map(l => l.id)]);
+  ids.forEach(id => {
+    const b = porLivro[id] || { mes: 0, antes: 0 }, l = livros.find(x => x.id === id);
+    let n = b.mes;
+    if (l && l.status === 'lido' && (l.fim || '').startsWith(mes) && l.paginas) n = Math.max(n, l.paginas - b.antes);
+    pagMes += Math.max(0, n);
+  });
   const lendo = livros.filter(l => l.status === 'lendo').sort((a, b) => (a.meta || '9999').localeCompare(b.meta || '9999'));
   $('#v-lendo').innerHTML = `
     <div class="stats">
@@ -306,7 +317,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 3</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 13/12 · 4</p>`;
 }
 
 function telaDiario() {
