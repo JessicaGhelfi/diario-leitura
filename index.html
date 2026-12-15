@@ -132,7 +132,9 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
 .nota .rod button{background:none;border:0;color:var(--vinho);text-decoration:underline;min-height:36px;padding:0 4px}
 .graf{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:170px}
 .gb{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
-.gb .tr{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end}
+.gb .tr{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;padding-top:18px}
+.gb i{position:relative}
+.gb i span{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%)}
 .gb i{display:block;width:100%;max-height:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(0deg,var(--lilas),var(--ouro) 70%,var(--ouro2))}
 .gb span{font-size:11px;color:var(--vinho);font-weight:600;white-space:nowrap}
 .gb b{font-size:11px;font-weight:500;color:var(--muted)}
@@ -156,6 +158,7 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
 .pubano{font:italic 600 16px var(--serif);color:var(--ouro);margin:20px 0 2px}
 .hb{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
 .hb span:first-child{width:9em;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tk2{flex:1;min-width:0}
 .hb i{display:block;height:10px;border-radius:9px;background:linear-gradient(90deg,var(--lilas),var(--ouro),var(--ouro2));min-width:4px}
 .hb b{font-weight:600;color:var(--vinho);margin-left:auto;flex:none}
 .sts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
@@ -181,6 +184,7 @@ textarea{min-height:90px;resize:vertical;font-family:var(--serif)}
 .stE{background:#46285c;color:#ffe2d8}.stE .es,.stE .ac{color:#ffb39a}.stE .br{background:#ffb39a}.stE .tk{background:#ffffff26}
 #stCtl{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;transition:opacity .3s}
 #stCtl.off{opacity:0;pointer-events:none}
+#stCtl button[hidden]{display:none}
 #stCtl button{min-height:42px;border-radius:99px;border:0;padding:0 18px;background:#fffffff0;color:#46285c;font-weight:600;box-shadow:0 2px 8px #0003}
 .mes{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 2px}
 .mes h3{font-size:24px}
@@ -226,7 +230,7 @@ nav button[aria-current=true]{color:#fff}
 #carreg{text-align:center;padding:60px 0;font:italic 18px var(--serif);color:var(--muted)}
 </style>
 <div id="carreg">Abrindo o diário…</div>
-<div id="story" hidden><div id="stBox"></div><div id="stCtl"><button data-act="stTema">Clara / escura</button><button data-act="stFechar">Fechar</button></div></div>
+<div id="story" hidden><div id="stBox"></div><div id="stCtl"><button data-act="stAnt" id="stAnt" hidden aria-label="Página anterior">‹</button><button data-act="stTema">Clara / escura</button><button data-act="stFechar">Fechar</button><button data-act="stProx" id="stProx" hidden aria-label="Próxima página">›</button></div></div>
 <div id="modal" hidden><div id="mBox" role="dialog" aria-modal="true"></div></div>
 <div id="toast" hidden></div>
 </div>
@@ -258,7 +262,7 @@ const autLink = (a, estilo) => a ? `<span class="autl" data-autora="${esc(a)}"${
 const GENEROS = ['Romantasia', 'Dark romance', 'Romance de época', 'Romance contemporâneo', 'Suspense', 'Outros'];
 const generoDe = l => GENEROS.includes(l.genero) ? l.genero : 'Outros';
 const diasEntre = (a, b) => Math.round((parse(b) - parse(a)) / 864e5) + 1;
-const DATA_TEMPO = '2026-12-14';
+const DATA_TEMPO = '2026-01-01';
 const STATUS = { lendo: 'Lendo', quero: 'Quero ler', lido: 'Lido', abandonado: 'Abandonado' };
 const nomeDe = id => (grupo.perfis.find(p => p.id === id) || {}).nome || 'Leitora';
 
@@ -386,7 +390,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 14/12 · 10</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 15/12 · 11</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -405,7 +409,7 @@ function dadosAno(ano) {
 }
 function barrasH(lista, total, act) {
   const max = Math.max(1, ...lista.map(x => x[1]));
-  return lista.map(([k, n]) => `<div class="hb"${act ? ` data-autora="${esc(k)}" style="cursor:pointer"` : ''}><span>${esc(k)}</span><i style="width:${Math.round(n / max * 100)}%"></i><b>${total ? Math.round(n / total * 100) + '%' : n}</b></div>`).join('');
+  return lista.map(([k, n]) => `<div class="hb"${act ? ` data-autora="${esc(k)}" style="cursor:pointer"` : ''}><span>${esc(k)}</span><div class="tk2"><i style="width:${Math.round(n / max * 100)}%"></i></div><b>${total ? Math.round(n / total * 100) + '%' : n}</b></div>`).join('');
 }
 function telaPanorama() {
   const anoAtual = hoje().slice(0, 4);
@@ -421,7 +425,7 @@ function telaPanorama() {
   const val = m => modoPan === 'livros' ? m.lista.length : m.pags;
   const max = Math.max(1, ...meses.map(val));
   const curto = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k' : v;
-  const barras = meses.map(m => `<div class="gb"><span>${val(m) ? curto(val(m)) : ''}</span><div class="tr"><i style="height:${val(m) ? Math.max(2, Math.round(val(m) / max * 100)) : 0}%"></i></div><b>${m.nome.slice(0, 3)}</b></div>`).join('');
+  const barras = meses.map(m => `<div class="gb"><div class="tr"><i style="height:${val(m) ? Math.max(2, Math.round(val(m) / max * 100)) : 0}%">${val(m) ? `<span>${curto(val(m))}</span>` : ''}</i></div><b>${m.nome.slice(0, 3)}</b></div>`).join('');
   const temClube = livros.some(l => l.clube);
   const lista = meses.slice().reverse().filter(m => m.lista.length || m.pags).map(m => `
     <div class="mes"><h3>${m.nome}</h3><span>${m.lista.length} ${m.lista.length === 1 ? 'livro' : 'livros'} · ${num(m.pags)} páginas</span></div>
@@ -587,9 +591,11 @@ function exportar() {
 }
 
 /* ---------- stories ---------- */
-let stTema = 'C', stAtual = null, stTimer;
+let stTema = 'C', stAtual = null, stTimer, stPag = 0, stTot = 1;
+function pagina(lista, n) { stTot = Math.max(1, Math.ceil(lista.length / n)); if (stPag >= stTot) stPag = stTot - 1; return lista.slice(stPag * n, stPag * n + n); }
+const pgInd = () => stTot > 1 ? `<div class="m">${stPag + 1}/${stTot}</div>` : '';
 function stCapa(l, w) { return l && l.capa_url && /^https:\/\//.test(l.capa_url) ? `<img class="cp" src="${esc(l.capa_url)}" alt="" style="width:${w}">` : `<div class="cp" style="width:${w}">${esc(((l && l.titulo) || '?').trim().charAt(0).toUpperCase())}</div>`; }
-function stCapas(lista, w, max) { const vis = lista.slice(0, max); return `<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;margin:.6em 0">${vis.map(l => stCapa(l, w)).join('')}</div>${lista.length > max ? `<div class="m">e mais ${lista.length - max}</div>` : ''}`; }
+function stCapas(lista, w) { return `<div style="width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;margin:.6em 0">${lista.map(l => stCapa(l, w)).join('')}</div>`; }
 function stBarras(lista, total) { const max = Math.max(1, ...lista.map(x => x[1])); return `<div style="width:100%;display:flex;flex-direction:column;gap:.8em;margin-top:.8em">${lista.map(([k, n]) => `<div style="text-align:left"><div style="display:flex;justify-content:space-between;font-size:1.05em"><span>${esc(k)}</span><b>${total ? Math.round(n / total * 100) + '%' : n}</b></div><div class="tk" style="border-radius:9px;margin-top:.3em"><div class="br" style="width:${Math.round(n / max * 100)}%"></div></div></div>`).join('')}</div>`; }
 function nomeMes(pref) { return MESES[Number(pref.slice(5, 7)) - 1].toLowerCase(); }
 function montaStory(tipo, ref) {
@@ -618,11 +624,12 @@ function montaStory(tipo, ref) {
     }
     case 'mes': {
       const ls = livros.filter(x => x.status === 'lido' && (x.fim || '').startsWith(ref));
-      return cab(`Meu ${nomeMes(ref)} literário`) + `<div class="n" style="margin-top:.5em">${ls.length}</div><div class="m">${ls.length === 1 ? 'livro lido' : 'livros lidos'}</div>${stCapas(ls, ls.length > 6 ? '22%' : '28%', 9)}<div class="n" style="font-size:2.2em">${paginasNo(ref).toLocaleString('pt-BR')}</div><div class="m">páginas</div>`;
+      const pg = pagina(ls, 9); return cab(`Meu ${nomeMes(ref)} literário`) + `<div class="n" style="margin-top:.5em">${ls.length}</div><div class="m">${ls.length === 1 ? 'livro lido' : 'livros lidos'}</div>${stCapas(pg, pg.length > 6 ? '27%' : '28%')}${pgInd()}<div class="n" style="font-size:2.2em">${paginasNo(ref).toLocaleString('pt-BR')}</div><div class="m">páginas</div>`;
     }
     case 'ranking': {
-      const ls = livros.filter(x => x.status === 'lido' && (x.fim || '').startsWith(ref)).sort((a, b) => (Number(b.nota) || 0) - (Number(a.nota) || 0) || a.fim.localeCompare(b.fim)).slice(0, 8);
-      return cab(`Ranking de ${nomeMes(ref)}`) + `<div style="width:100%;display:flex;flex-direction:column;gap:.7em;margin-top:.8em">${ls.map((x, i) => `<div class="rw"><b class="ac" style="font:600 1.4em var(--serif);width:1.7em">${i + 1}º</b>${stCapa(x, '13%')}<div><div style="font:600 1.1em/1.2 var(--serif)">${esc(x.titulo)}</div><div class="es" style="font-size:1em">${estrelas(Number(x.nota)) || 'sem nota'}</div></div></div>`).join('')}</div>`;
+      const todos = livros.filter(x => x.status === 'lido' && (x.fim || '').startsWith(ref)).sort((a, b) => (Number(b.nota) || 0) - (Number(a.nota) || 0) || a.fim.localeCompare(b.fim));
+      const ls = pagina(todos, 8), base = stPag * 8;
+      return cab(`Ranking de ${nomeMes(ref)}`) + pgInd() + `<div style="width:100%;display:flex;flex-direction:column;gap:.7em;margin-top:.8em">${ls.map((x, i) => `<div class="rw"><b class="ac" style="font:600 1.4em var(--serif);width:1.7em">${base + i + 1}º</b>${stCapa(x, '13%')}<div><div style="font:600 1.1em/1.2 var(--serif)">${esc(x.titulo)}</div><div class="es" style="font-size:1em">${estrelas(Number(x.nota)) || 'sem nota'}</div></div></div>`).join('')}</div>`;
     }
     case 'ano': {
       const D = dadosAno(ano);
@@ -631,26 +638,28 @@ function montaStory(tipo, ref) {
         <div class="n" style="font-size:2.3em;margin-top:.4em">${D.media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}</div><div class="m">livros por mês</div>
         <div style="margin-top:1em;font-size:1.1em;line-height:1.6">${D.autoras[0] ? `Autora do ano: <b>${esc(D.autoras[0][0])}</b><br>` : ''}${D.generos[0] ? `Gênero do ano: <b>${esc(D.generos[0][0])}</b>` : ''}</div>`;
     }
-    case 'favoritos': { const D = dadosAno(ano); return cab(`Favoritos de ${ano}`) + `<div class="m">nota 5</div>${stCapas(D.fav, D.fav.length > 9 ? '20%' : '27%', 12)}<div class="m">${D.fav.length} ${D.fav.length === 1 ? 'livro' : 'livros'}</div>`; }
+    case 'favoritos': { const D = dadosAno(ano), pg = pagina(D.fav, 12); return cab(`Favoritos de ${ano}`) + `<div class="m">nota 5 · ${D.fav.length} ${D.fav.length === 1 ? 'livro' : 'livros'}</div>${stCapas(pg, pg.length > 9 ? '21%' : '27%')}${pgInd()}`; }
     case 'autoras': { const D = dadosAno(ano); return cab(`Autoras de ${ano}`) + `<div style="width:100%;display:flex;flex-direction:column;gap:.9em;margin-top:1em">${D.autoras.slice(0, 5).map(([a, n], i) => `<div class="rw" style="justify-content:space-between;font-size:1.2em"><span><b class="ac">${i + 1}º</b> ${esc(a)}</span><b>${n}</b></div>`).join('')}</div><div class="m" style="margin-top:.6em">livros lidos de cada</div>`; }
     case 'generos': { const D = dadosAno(ano); return cab(`Gêneros de ${ano}`) + stBarras(D.generos, D.lidos.length); }
     case 'notas': { const D = dadosAno(ano); return cab(`Minhas notas em ${ano}`) + stBarras(D.notas, 0); }
-    case 'quero': { const ls = livros.filter(x => x.status === 'quero'); return cab('Próximas leituras') + stCapas(ls, '27%', 9) + `<div class="m">${ls.length} ${ls.length === 1 ? 'livro' : 'livros'} na fila</div>`; }
+    case 'quero': { const ls = livros.filter(x => x.status === 'quero'), pg = pagina(ls, 12); return cab('Próximas leituras') + `<div class="m">${ls.length} ${ls.length === 1 ? 'livro' : 'livros'} na fila</div>` + stCapas(pg, pg.length > 9 ? '21%' : '27%') + pgInd(); }
     case 'clube': {
       const ls = livros.filter(x => x.clube && (ref ? ((x.fim || '').startsWith(ref) || (x.status === 'lendo' && ref === hoje().slice(0, 7))) : ((x.fim || '').startsWith(ano) || x.status === 'lendo')));
-      return cab('Leituras do clube') + `<div class="m">${ref ? nomeMes(ref) : ano}</div>${stCapas(ls, ls.length > 4 ? '27%' : '38%', 9)}<div class="m" style="line-height:1.5">${ls.map(x => esc(x.titulo)).join('<br>')}</div>`;
+      const pg = pagina(ls, 9); return cab('Leituras do clube') + `<div class="m">${ref ? nomeMes(ref) : ano}</div>${stCapas(pg, pg.length > 4 ? '27%' : '38%')}<div class="m" style="line-height:1.5">${pg.map(x => esc(x.titulo)).join('<br>')}</div>${pgInd()}`;
     }
   }
   return '';
 }
-function abrirStory(tipo, ref) { stAtual = { tipo, ref }; $('#story').hidden = false; desenhaStory(); mostraCtl(); }
+function abrirStory(tipo, ref) { stAtual = { tipo, ref }; stPag = 0; $('#story').hidden = false; desenhaStory(); mostraCtl(); }
 function desenhaStory() {
   const box = $('#stBox'), vw = innerWidth, vh = innerHeight;
   let w = Math.min(vw, vh * 9 / 16); const h = w * 16 / 9;
   box.style.width = w + 'px'; box.style.height = h + 'px'; box.style.fontSize = (w / 24) + 'px';
   $('#story').className = stTema === 'C' ? 'stC' : 'stE'; box.className = stTema === 'C' ? 'stC' : 'stE';
   const at = perfil.instagram ? '@' + String(perfil.instagram).replace(/^@/, '') : '';
+  stTot = 1;
   box.innerHTML = `<div class="stIn">${montaStory(stAtual.tipo, stAtual.ref)}</div><div class="ft" style="margin-top:.8em">${esc(at)}</div>`;
+  $('#stAnt').hidden = stPag === 0; $('#stProx').hidden = stPag >= stTot - 1;
 }
 function mostraCtl() { const c = $('#stCtl'); c.classList.remove('off'); clearTimeout(stTimer); stTimer = setTimeout(() => c.classList.add('off'), 3000); }
 addEventListener('resize', () => { if (!$('#story').hidden) desenhaStory(); });
@@ -906,6 +915,8 @@ document.addEventListener('click', async ev => {
     case 'exportar': exportar(); break;
     case 'stTema': stTema = stTema === 'C' ? 'E' : 'C'; desenhaStory(); mostraCtl(); break;
     case 'stFechar': $('#story').hidden = true; break;
+    case 'stAnt': stPag = Math.max(0, stPag - 1); desenhaStory(); mostraCtl(); break;
+    case 'stProx': stPag++; desenhaStory(); mostraCtl(); break;
     case 'perfil': telaPerfil(); break;
     case 'txtLista': enviar({ title: LISTAS[a.dataset.k], text: textoLista(a.dataset.k) }); break;
     case 'urlLista': enviar({ title: LISTAS[a.dataset.k] + ' · ' + perfil.nome, url: linkLista(a.dataset.k) }); break;
