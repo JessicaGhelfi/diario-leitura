@@ -390,7 +390,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 15/12 · 12</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 15/12 · 13</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -457,7 +457,7 @@ function telaPanorama() {
     ${comp}
     <div class="orn">✦</div>
     ${lista || '<div class="vazio">Nenhuma leitura registrada neste ano.</div>'}
-    <div style="text-align:center;margin-top:26px"><button class="btn leve" data-act="exportar">Exportar meus dados (planilha)</button></div>`;
+    <div class="sts" style="justify-content:center;margin-top:26px"><button class="btn leve" data-act="exportar">Exportar meus dados</button><button class="btn leve" data-act="modelo">Baixar modelo</button><button class="btn leve" data-act="importar">Importar planilha</button></div><input type="file" id="arqImport" accept=".xlsx,.xls,.csv,text/csv" hidden>`;
 }
 
 let busca = '';
@@ -579,15 +579,110 @@ async function salvarPerfil(d) {
 
 function exportar() {
   const cols = ['titulo', 'autora', 'genero', 'status', 'clube', 'paginas', 'pagina_atual', 'inicio', 'fim', 'meta', 'nota', 'resenha', 'capa_url'];
-  const cab = ['Título', 'Autora', 'Gênero', 'Situação', 'Clube', 'Páginas', 'Página atual', 'Início', 'Término', 'Meta', 'Nota', 'Resenha', 'Capa'];
+  const cab = CAB;
   const cel = v => { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  const linhas = livros.map(l => cols.map(c => c === 'status' ? STATUS[l.status] : c === 'clube' ? (l.clube ? 'sim' : '') : c === 'genero' ? (l.genero || '') : c === 'nota' && l.nota ? String(l.nota).replace('.', ',') : l[c]).map(cel).join(';'));
+  const linhas = livros.map(l => cols.map(c => c === 'status' ? STATUS[l.status] : c === 'clube' ? (l.clube ? 'sim' : '') : c === 'genero' ? (l.genero || '') : c === 'nota' && l.nota ? String(l.nota).replace('.', ',') : ['inicio', 'fim', 'meta'].includes(c) ? fmt(l[c]) : l[c]).map(cel).join(';'));
   const csv = '﻿' + [cab.join(';'), ...linhas].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'diario-da-leitora-' + hoje() + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
   toast('Planilha baixada.');
+}
+
+const CAB = ['Título', 'Autora', 'Gênero', 'Situação', 'Clube', 'Páginas', 'Página atual', 'Início', 'Término', 'Meta', 'Nota', 'Resenha', 'Capa'];
+function baixar(nome, texto) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + texto], { type: 'text/csv;charset=utf-8' }));
+  a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+}
+function baixarModelo() { baixar('modelo-diario-da-leitora.csv', CAB.join(';') + '\r\n'); toast('Modelo baixado. Preencha e importe.'); }
+function carregaXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => erro(new Error('xlsx')); document.head.appendChild(sc); });
+}
+const MAPA = { titulo: 'titulo', title: 'titulo', autora: 'autora', autor: 'autora', 'autora / autor': 'autora', author: 'autora', genero: 'genero', situacao: 'status', status: 'status', clube: 'clube', paginas: 'paginas', 'total de paginas': 'paginas', 'pagina atual': 'pagina_atual', inicio: 'inicio', 'comecei em': 'inicio', termino: 'fim', fim: 'fim', 'terminei em': 'fim', meta: 'meta', nota: 'nota', resenha: 'resenha', capa: 'capa_url', capa_url: 'capa_url' };
+function lerData(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date && !isNaN(v)) return iso(v);
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return iso(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+  v = String(v).trim(); let m;
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if ((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))) { const a = m[3].length === 2 ? '20' + m[3] : m[3]; return `${a}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  return null;
+}
+function lerNum(v) { if (v == null || v === '') return null; const n = Number(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isNaN(n) ? null : n; }
+function lerStatus(v) { const n = norm(v); return n.startsWith('lend') ? 'lendo' : n.startsWith('quero') || n === 'tbr' ? 'quero' : n.startsWith('abandon') ? 'abandonado' : n.startsWith('lid') ? 'lido' : null; }
+function converterLinha(r) {
+  const d = {};
+  Object.entries(r).forEach(([k, v]) => { const c = MAPA[norm(k)]; if (c) d[c] = typeof v === 'string' ? v.trim() : v; });
+  if (!d.titulo) return null;
+  const b = { titulo: String(d.titulo), autora: d.autora ? String(d.autora) : null };
+  const g = GENEROS.find(x => norm(x) === norm(d.genero)); b.genero = g || null;
+  b.paginas = lerNum(d.paginas); b.pagina_atual = lerNum(d.pagina_atual);
+  b.inicio = lerData(d.inicio); b.fim = lerData(d.fim); b.meta = lerData(d.meta);
+  const nt = lerNum(d.nota); b.nota = nt != null && nt >= 0 && nt <= 5 ? Math.round(nt * 2) / 2 || null : null;
+  b.resenha = d.resenha ? String(d.resenha) : null;
+  b.capa_url = d.capa_url && /^https:\/\//.test(String(d.capa_url)) ? String(d.capa_url) : null;
+  b.clube = /^(sim|s|x|1|true|verdadeiro)$/i.test(String(d.clube || '').trim());
+  b.status = lerStatus(d.status) || (b.fim ? 'lido' : 'quero');
+  if (b.status === 'lido' && b.paginas && b.pagina_atual == null) b.pagina_atual = b.paginas;
+  return b;
+}
+let importPlano = null;
+async function lerPlanilha(file) {
+  try {
+    toast('Lendo a planilha…');
+    await carregaXLSX();
+    const buf = await file.arrayBuffer();
+    let wb;
+    if (/\.csv$/i.test(file.name) || file.type === 'text/csv') {
+      let txt = new TextDecoder('utf-8').decode(buf).replace(/^﻿/, '');
+      const fs = (txt.split(/\r?\n/)[0].match(/;/g) || []).length >= (txt.split(/\r?\n/)[0].match(/,/g) || []).length ? ';' : ',';
+      wb = XLSX.read(txt, { type: 'string', FS: fs, raw: true });
+    } else wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true });
+    const livrosNovos = [], atualizar = [], releituras = []; let semTitulo = 0;
+    linhas.forEach(r => {
+      const b = converterLinha(r); if (!b) { semTitulo++; return; }
+      const mesmos = livros.filter(l => norm(l.titulo) === norm(b.titulo) && norm(l.autora) === norm(b.autora));
+      const igual = mesmos.find(l => (l.fim || null) === (b.fim || null)) || (!b.fim && mesmos[0]) || mesmos.find(l => !l.fim);
+      if (igual) atualizar.push([igual, b]);
+      else if (mesmos.length) releituras.push(b);
+      else livrosNovos.push(b);
+    });
+    importPlano = { livrosNovos, atualizar, releituras };
+    abrir(`<h2>Importar planilha</h2>
+      <p class="sub" style="margin:0">${esc(file.name)}</p>
+      <div class="card" style="padding:4px 16px;margin-top:14px">
+        <div class="lk"><span>Livros novos</span><b>${livrosNovos.length}</b></div>
+        <div class="lk"><span>Já existem (serão atualizados)</span><b>${atualizar.length}</b></div>
+        <div class="lk"><span>Releituras (entram como nova leitura)</span><b>${releituras.length}</b></div>
+        ${semTitulo ? `<div class="lk"><span>Linhas sem título (ignoradas)</span><b>${semTitulo}</b></div>` : ''}
+      </div>
+      <div class="dica">Nos livros que já existem, células vazias da planilha não apagam o que está no app.</div>
+      <div class="erro" id="impErro"></div>
+      <div class="mAcoes"><button type="button" class="btn leve" data-act="fechar">Cancelar</button><button type="button" class="btn" data-act="confirmaImport" ${livrosNovos.length + atualizar.length + releituras.length ? '' : 'disabled'}>Importar</button></div>`);
+  } catch (e) { toast('Não consegui ler esse arquivo. Confira se é .xlsx ou .csv.'); }
+}
+async function confirmarImport(btn) {
+  const P = importPlano; if (!P) return;
+  btn.disabled = true; btn.textContent = 'Importando…';
+  const novos = [...P.livrosNovos, ...P.releituras];
+  for (let i = 0; i < novos.length; i += 100) {
+    const r = await sb.from('books').insert(novos.slice(i, i + 100));
+    if (r.error) { $('#impErro').textContent = r.error.message; btn.disabled = false; btn.textContent = 'Importar'; return; }
+  }
+  let n = 0;
+  for (const [l, b] of P.atualizar) {
+    const d = {}; Object.entries(b).forEach(([k, v]) => { if (v !== null && v !== '' && !(k === 'clube' && !v)) d[k] = v; });
+    const r = await sb.from('books').update(d).eq('id', l.id);
+    if (r.error) { $('#impErro').textContent = r.error.message; btn.disabled = false; btn.textContent = 'Importar'; return; }
+    btn.textContent = `Atualizando ${++n}/${P.atualizar.length}…`;
+  }
+  importPlano = null; fechar();
+  toast(`Importação concluída: ${novos.length} novos, ${P.atualizar.length} atualizados.`);
+  await carregar(); render();
 }
 
 /* ---------- stories ---------- */
@@ -913,6 +1008,9 @@ document.addEventListener('click', async ev => {
     case 'fechar': fechar(); break;
     case 'compartilhar': telaCompartilhar(); break;
     case 'exportar': exportar(); break;
+    case 'modelo': baixarModelo(); break;
+    case 'importar': $('#arqImport').click(); break;
+    case 'confirmaImport': confirmarImport(a); break;
     case 'stTema': stTema = stTema === 'C' ? 'E' : 'C'; desenhaStory(); mostraCtl(); break;
     case 'stFechar': $('#story').hidden = true; break;
     case 'stAnt': stPag = Math.max(0, stPag - 1); desenhaStory(); mostraCtl(); break;
@@ -935,6 +1033,7 @@ document.addEventListener('click', async ev => {
   }
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'arqImport') { const f = ev.target.files[0]; ev.target.value = ''; if (f) lerPlanilha(f); return; }
   if (ev.target.id === 'capaArq') { arquivoCapa(ev.target.files[0]); ev.target.value = ''; }
   if (ev.target.id === 'bSt') atualizaConta();
   if (ev.target.id === 'anoPan') { anoPan = ev.target.value; render(); }
