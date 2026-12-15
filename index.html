@@ -390,7 +390,7 @@ function telaLendo() {
     <div class="tit"><h2>Lendo agora</h2><button class="btn sec" data-act="novoLivro">+ Livro</button></div>
     <p class="sub">As histórias abertas na cabeceira.</p>
     ${lendo.length ? lendo.map(cardLivro).join('') : `<div class="vazio">Sua estante está esperando a próxima história.<br><button class="btn" data-act="novoLivro">+ Adicionar livro</button></div>`}
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 15/12 · 11</p>`;
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:28px 0 0">versão 15/12 · 12</p>`;
 }
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -645,7 +645,7 @@ function montaStory(tipo, ref) {
     case 'quero': { const ls = livros.filter(x => x.status === 'quero'), pg = pagina(ls, 12); return cab('Próximas leituras') + `<div class="m">${ls.length} ${ls.length === 1 ? 'livro' : 'livros'} na fila</div>` + stCapas(pg, pg.length > 9 ? '21%' : '27%') + pgInd(); }
     case 'clube': {
       const ls = livros.filter(x => x.clube && (ref ? ((x.fim || '').startsWith(ref) || (x.status === 'lendo' && ref === hoje().slice(0, 7))) : ((x.fim || '').startsWith(ano) || x.status === 'lendo')));
-      const pg = pagina(ls, 9); return cab('Leituras do clube') + `<div class="m">${ref ? nomeMes(ref) : ano}</div>${stCapas(pg, pg.length > 4 ? '27%' : '38%')}<div class="m" style="line-height:1.5">${pg.map(x => esc(x.titulo)).join('<br>')}</div>${pgInd()}`;
+      const pg = pagina(ls, 9); return cab('Leituras do clube') + `<div class="m">${ref ? nomeMes(ref) : ano}</div>${stCapas(pg, pg.length > 4 ? '27%' : '38%')}<div class="m">${ls.length} ${ls.length === 1 ? 'livro' : 'livros'}</div>${pgInd()}`;
     }
   }
   return '';
